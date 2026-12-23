@@ -1,11 +1,11 @@
 USE CLE_Retail;
 GO
 
--- =============================================
+
 -- Q1: Regional Customer List
 -- Display all customers from Texas.
 -- Sort the customer names alphabetically.
--- =============================================
+
 
 SELECT
     customer_id,
@@ -31,10 +31,9 @@ WHERE category = 'Electronics'
   AND unit_price > 500
 ORDER BY unit_price DESC;
 
--- =============================================
 -- Q3: January 2026 Orders
 -- Display all orders placed in January 2026,excluding cancelled orders.
--- =============================================
+
 
 SELECT
     order_id,
@@ -48,10 +47,10 @@ WHERE order_date >= '2026-01-01'
   AND status <> 'Cancelled'
 ORDER BY order_date ASC;
 
--- =============================================
+
 -- Q4: Orders by Status
 -- Count the total number of orders under each order status.
--- =============================================
+
 
 SELECT
     status,
@@ -60,11 +59,11 @@ FROM orders
 GROUP BY status
 ORDER BY status;
 
--- =============================================
+
 -- Q5: Net Revenue by Category
 -- Calculate total net revenue for each product category.
 -- Include only Completed orders.
--- =============================================
+
 
 SELECT
     p.category,
@@ -79,10 +78,10 @@ WHERE o.status = 'Completed'
 GROUP BY p.category
 ORDER BY net_revenue DESC;
 
--- =============================================
+
 -- Q6: Monthly Revenue
 -- Calculate net revenue month-wise and year-wise for Completed orders.
--- =============================================
+
 
 SELECT
     YEAR(o.order_date) AS order_year,
@@ -99,11 +98,11 @@ GROUP BY
 ORDER BY
     order_year,
     order_month;
- -- =============================================
+
+
 -- Q7: Top 10 Products by Revenue
 -- Find the 10 products generating the highest net revenue.
 -- Include total units sold.
--- =============================================
 
 SELECT TOP 10
     p.product_id,
@@ -118,10 +117,10 @@ WHERE o.status = 'Completed'
 GROUP BY p.product_id, p.product_name
 ORDER BY net_revenue DESC;
 
--- =============================================
+
 -- Q8: 20 Most Recent Orders
 -- Display the 20 most recent orders with customer name and city.
--- =============================================
+
 
 SELECT TOP 20
     o.order_id,
@@ -133,10 +132,9 @@ FROM orders o
  JOIN customers c ON o.customer_id = c.customer_id
 ORDER BY o.order_date DESC, o.order_id DESC;
 
--- =============================================
+
 -- Q9: Customers Without Orders
 -- Find customers who have never placed an order.
--- =============================================
 
 SELECT
     c.customer_id,
@@ -146,10 +144,10 @@ FROM customers c
 LEFT JOIN orders o ON c.customer_id = o.customer_id
 WHERE o.customer_id IS NULL;
 
--- =============================================
+
 -- Q10: Average Completed Order Value
 -- Objective: Calculate the average value of completed orders.
--- =============================================
+
 WITH order_totals AS (
     SELECT o.order_id,
            SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS
@@ -162,10 +160,9 @@ WITH order_totals AS (
 SELECT AVG(order_value) AS avg_order_value
 FROM order_totals;
 
--- =============================================
+
 -- Q11: Repeat Customers
 -- Objective: Find customers who have placed more than one Completed order.
--- =============================================
 
 SELECT
     c.customer_id,
@@ -180,10 +177,9 @@ GROUP BY
 HAVING COUNT(o.order_id) > 1
 ORDER BY completed_orders DESC;
 
--- =============================================
+
 -- Q11: Repeat Customers
 -- Objective: Find customers who have placed more than one Completed order.
--- =============================================
 
 SELECT
     c.customer_id,
@@ -199,10 +195,9 @@ GROUP BY
 HAVING COUNT(DISTINCT o.order_id) > 1
 ORDER BY order_count DESC;
 
--- =============================================
+
 -- Q12: Order Size Bands
 -- Objective: Categorize completed orders based on their net order value.
--- =============================================
 
 WITH order_totals AS (
     SELECT
@@ -228,10 +223,10 @@ GROUP BY
         ELSE 'Large'
     END;
     
--- =============================================
+
 -- Q13: Customer Segment Summary
 -- Objective: Show customers, unique orders and accurate net revenue for each segment.
--- =============================================
+
 
 WITH unique_orders AS (
     SELECT DISTINCT
@@ -256,10 +251,9 @@ segment_summary AS (
 SELECT *
 FROM segment_summary;
 
--- =============================================
+
 -- Q14: Data Quality Checks
 --  Find duplicate Order IDs and missing keys
--- =============================================
 
 SELECT
     order_id,
@@ -274,10 +268,10 @@ FROM order_items
 WHERE product_id IS NULL
    OR quantity <= 0;
 
-   -- =============================================
+
 -- Q15: Latest Order per Customer
 -- Objective: Find the most recent order for   each customer.
--- =============================================
+
 
 WITH ranked AS (
     SELECT
